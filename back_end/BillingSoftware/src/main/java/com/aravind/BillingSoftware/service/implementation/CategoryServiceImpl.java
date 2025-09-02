@@ -4,6 +4,7 @@ import com.aravind.BillingSoftware.entity.CategoryEntity;
 import com.aravind.BillingSoftware.io.request.CategoryRequest;
 import com.aravind.BillingSoftware.io.response.CategoryResponse;
 import com.aravind.BillingSoftware.repository.CategoryRepository;
+import com.aravind.BillingSoftware.repository.ItemRepository;
 import com.aravind.BillingSoftware.service.CategoryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
 public class CategoryServiceImpl implements CategoryService {
     private final CategoryRepository categoryRepository;
     private final FileUploadServiceImpl fileUploadService;
+    private final ItemRepository itemRepository;
     @Override
     public CategoryResponse add(CategoryRequest request, MultipartFile file) {
         String imgUrl = fileUploadService.uploadFile(file);
@@ -47,6 +49,7 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     private CategoryResponse convertToResponse(CategoryEntity category) {
+       Integer itemCount = itemRepository.countByCategoryId(category.getId());
         return CategoryResponse.builder()
                 .categoryId(category.getCategoryId())
                 .name(category.getName())
@@ -55,6 +58,7 @@ public class CategoryServiceImpl implements CategoryService {
                 .imgUrl(category.getImgUrl())
                 .createdAt(category.getCreatedAt())
                 .updatedAt(category.getUpdatedAt())
+                .itemsCount(itemCount)
                 .build();
     }
 
