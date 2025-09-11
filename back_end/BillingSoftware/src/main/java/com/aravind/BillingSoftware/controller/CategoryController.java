@@ -43,6 +43,8 @@ public class CategoryController {
         return categoryService.read();
     }
 
+
+
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/admin/categories/{categoryId}")
     @CrossOrigin(origins = "*")

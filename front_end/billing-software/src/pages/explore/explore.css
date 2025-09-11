@@ -18,7 +18,7 @@
     flex-direction: column;
 }
 .first-row{
-    flex:0.3;
+    flex:0.4;
     box-sizing: border-box;
 
 }
@@ -28,7 +28,7 @@
     border-top: 1px solid #cccccc;
 }
 .second-row{
-    flex:0.7;
+    flex:0.6;
     box-sizing: border-box;
 }
 .right-column{

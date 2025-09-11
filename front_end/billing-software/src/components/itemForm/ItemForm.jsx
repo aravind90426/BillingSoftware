@@ -1,42 +1,109 @@
+import React, { useState, useContext } from "react";
+import { assets } from "../../assets/assets";
+import { AppContext } from "../../context/AppContext";
+import { addItem } from "../../service/ItemService";
+import { toast } from "react-hot-toast";
+
 const ItemForm = () => {
+    const { categories ,setItems,items , setCategories} = useContext(AppContext);
+    const[loading,setLoading]=useState(false)
+    const [image, setImage] = useState(false);
+    const [data, setData] = useState({
+        name: "",
+        categoryId: "",
+        price: "",
+        description: "",
+    });
+
+    const onChangeHandler = (e) => {
+        setData({ ...data, [e.target.name]: e.target.value });
+        
+    }
+    const onSubmitHandler =async (e) => {
+        e.preventDefault();
+        
+//          if (!data.categoryId) {
+//     toast.error("Please select category");
+//     return;
+// }
+        if (!image) {
+            toast.error("please select category Image");  
+            return;
+        }
+         setLoading(true);
+        const formData = new FormData();
+        formData.append("item", JSON.stringify(data))
+        formData.append("file", image);
+        try {
+            const response = await addItem(formData);
+            if (response.status === 201) {
+                setItems([...items, response.data])
+               setCategories((prev) =>
+                 prev.map((category) =>
+                category.categoryId === data.categoryId   ? { ...category, itemsCount: category.itemsCount + 1 } : category  )
+);
+    toast.success("Item added successfully.");
+                setData({
+                    name: "",
+                    categoryId: "",
+                    price: "",
+                    description: "",
+                })
+                setImage(false);
+                
+            }
+            else {
+                 toast.error("unable to add item")
+            }
+        } catch (err){
+            console.error(err);
+            toast.error("unable to add item");
+        } finally {
+            setLoading(false);
+        }
+        
+    }
+
     return (
       <div className="item-form-container" style={{height:'100vh', overflowY:'auto', overflowX:'hidden'
-      }}>
-
-
+      }}> 
        <div className="mx-2 mt-2">
             <div className="row">
                 <div className="card col-md-8 form-container">
                     <div className="card-body">
-                        <form action="">
+                            <form onSubmit={onSubmitHandler}>
+                               
                             <div className="mb-3">
                                 <label htmlFor="image" className="form-label">
-                                      <img src="https://placehold.co/48x48" alt="" width={48}></img>
-                                </label>
-                                <input type="file" name="image" id="image"  className="form-control" hidden/>
+                                    <img src={image ? URL.createObjectURL(image) : assets.upload} alt="" width={48} />
+                               </label>
+                                <input type="file" name="image" id="image"  className="form-control" hidden onChange={(e)=>setImage(e.target.files[0])}/>
                             </div>
                             <div className="mb-3">
                                 <label htmlFor="name" className="form-label"> Name</label>
                                 <input type="text"
                                     name="name"
                                     id="name"
-                                    placeholder="Item Name" />
+                                        placeholder="Item Name"
+                                        onChange={onChangeHandler}
+                                        value={data.name}
+                                    />
 
                             </div>
                             <div className="mb-3">
                                 <label htmlFor="category" className="form-label">
                                     Category
                                 </label>
-                                <select name="category" id="category" className="form-control">
+                                    <select name="categoryId" id="category" className="form-control" onChange={onChangeHandler} value = {data.categoryId}>
                                     <option value="">--SELECT CATEGORY--</option>
-                                    <option value="category 1"> Category 1</option>
-                                    <option value="category 2"> Category 2</option>
-                                    <option value="category 3"> Category 3</option>
+                                        {categories.map((category,index) => (
+                                            <option key={index} value={category.categoryId}>{ category.name}</option>
+                                    ))}
                                 </select>
                           </div>
                           <div className="mb-3">
                               <label htmlFor="price" className="form-label"></label>
-                              <input type="number" name="price" id="price" className="form-control" placeholder="&38377;200.00"/>
+                              <input type="number" name="price" id="price" className="form-control" placeholder="₹200.00" onChange={onChangeHandler} value = {data.price}/>
                           </div>
                              <div className="mb-3">
                               <label htmlFor="description" className="form-label"> Description</label>
@@ -45,11 +112,14 @@ const ItemForm = () => {
                                     rows="5"
                                     name="description"
                                     id="description" placeholder="Write content here..."
+                                    onChange={onChangeHandler} value = {data.description}
                                 ></textarea>
 
                             </div>
                            
-                            <button type="submit" className="btn btn-warning w-100">Save</button>
+                                <button type="submit" className="btn btn-warning w-100" disabled={loading}>
+                                    {loading?"Loading...":"Save"}
+                            </button>
                         </form>
                     </div>
                 </div>
